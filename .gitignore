@@ -1,0 +1,4 @@
+/quiz
+*.o
+__pycahce__/
+.pytest_cache
