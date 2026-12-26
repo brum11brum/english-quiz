@@ -1,4 +1,4 @@
 /quiz
 *.o
-__pycahce__/
+__pycache__/
 .pytest_cache
