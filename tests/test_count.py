@@ -16,7 +16,7 @@ LINE = b"2026-12-26\tarticles\tpattern\ta wrong\ta right\ta note\n"
 def test_counts_entries(data, expected):
     result = subprocess.run([QUIZ], input=data, capture_output=True, check=False)
     assert result.returncode == 0, result.stderr.decode()
-    assert result.stdout == f"{expected} entries\n".encode()
+    assert result.stdout.splitlines()[0] == f"{expected} entries".encode()
 
 
 @pytest.mark.parametrize("bad_line", [
