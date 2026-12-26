@@ -1,4 +1,26 @@
+#include <stddef.h>
 #include <stdio.h>
+#include <string.h>
+
+typedef struct {
+    const char *ptr;
+    size_t len;
+} Str;
+
+static Str cut(Str *rest, char sep)
+{
+    Str part = *rest;
+    const char *end = memchr(rest->ptr, sep, rest->len);
+    if (end) {
+        part.len = (size_t)(end - rest->ptr);
+        rest->ptr = end + 1;
+        rest->len -= part.len + 1;
+    } else {
+        rest->ptr += rest->len;
+        rest->len = 0;
+    }
+    return part;
+}
 
 static char data[1024 * 1024];
 
@@ -11,10 +33,9 @@ int main(void)
     }
 
     size_t entries = 0;
-    for (size_t i = 0; i < len; i++) {
-        if (data[i] == '\n') entries++;
-    }
-    if (len > 0 && data[len - 1] != '\n') {
+    Str input = { data, len };
+    while (input.len > 0) {
+        cut(&input, '\n');
         entries++;
     }
 
