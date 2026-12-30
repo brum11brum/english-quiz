@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 200809L
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -58,11 +59,27 @@ static int find_category(Str name) {
     return -1;
 }
 
+static const char load_command[] =
+    "jq -r '[.date, .category, .kind, .wrong, .right, .note] | @tsv' "
+    "\"${QUIZ_DIR:-$HOME/Dokumenty/notatki/notes_from_claude}\"/english-mistakes*.jsonl";
+
 int main(void)
 {
-    size_t len = fread(data, 1, sizeof data, stdin);
-    if (ferror(stdin) || len == sizeof data) {
+    FILE *out = popen(load_command, "r");
+    if (!out) {
+        perror("popen");
+        return 1;
+    }
+
+    size_t len = fread(data, 1, sizeof data, out);
+    if (ferror(out) || len == sizeof data) {
         fprintf(stderr, "quiz: input unreadable or too large\n");
+        return 1;
+    }
+
+    int status = pclose(out);
+    if (status != 0) {
+        fprintf(stderr, "quiz: jq failed\n");
         return 1;
     }
 
