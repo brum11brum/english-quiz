@@ -63,8 +63,14 @@ static const char load_command[] =
     "jq -r '[.date, .category, .kind, .wrong, .right, .note] | @tsv' "
     "\"${QUIZ_DIR:-$HOME/Dokumenty/notatki/notes_from_claude}\"/english-mistakes*.jsonl";
 
-int main(void)
+int main(int argc, char *argv[])
 {
+    bool stats = argc == 2 && !(strcmp(argv[1], "stats"));
+    if (argc > 1 && !stats) {
+        fprintf(stderr, "usage: quiz [stats]\n");
+        return 1;
+    }
+
     FILE *out = popen(load_command, "r");
     if (!out) {
         perror("popen");
@@ -110,9 +116,12 @@ int main(void)
         entry_count++;
     }
 
-    printf("%zu entries\n", entry_count);
-    for (int i = 0; i < CATEGORY_COUNT; i++) {
-        if (counts[i] > 0) printf("%5zu %s\n", counts[i], category_names[i]);
+    if (stats) {
+        printf("%zu entries\n", entry_count);
+        for (int i = 0; i < CATEGORY_COUNT; i++) {
+            if (counts[i] > 0) printf("%5zu %s\n", counts[i], category_names[i]);
+        }
     }
+
     return 0;
 }
